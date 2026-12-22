@@ -28,6 +28,72 @@ streamlit run app.py
 
 Tests: `PYTHONPATH=. pytest tests` (8 tests).
 
+## Data model
+
+```mermaid
+erDiagram
+  dim_plant ||--o{ dim_siop_plan : has
+  dim_product_sku ||--o{ dim_siop_plan : has
+  dim_date ||--o{ fact_inventory_daily_snapshot : has
+  dim_plant ||--o{ fact_inventory_daily_snapshot : has
+  dim_product_sku ||--o{ fact_inventory_daily_snapshot : has
+  dim_supplier ||--o{ fact_inventory_daily_snapshot : has
+  dim_plant {
+    varchar plant_id
+    varchar plant_name
+    varchar region
+    varchar country
+    varchar city
+    varchar manufacturing_focus
+    numeric operating_capacity_pct
+  }
+  dim_product_sku {
+    varchar sku_id
+    varchar sku_name
+    varchar product_category
+    varchar product_subfamily
+    varchar abc_classification
+    varchar xyz_demand_variability
+    varchar unit_of_measure
+  }
+  dim_supplier {
+    varchar supplier_id
+    varchar supplier_name
+    varchar tier_level
+    varchar country
+    int avg_contracted_lead_time_days
+    numeric lead_time_std_dev_days
+    numeric historical_otif_pct
+  }
+  dim_date {
+    int date_key
+    date full_date
+    int year
+    varchar quarter
+    int month
+    varchar month_name
+    int week_of_year
+  }
+  dim_siop_plan {
+    varchar plan_id
+    varchar plant_id
+    varchar sku_id
+    date plan_month
+    int unconstrained_forecast_qty
+    int constrained_production_plan_qty
+    numeric committed_capacity_hours
+  }
+  fact_inventory_daily_snapshot {
+    bigint snapshot_id
+    int date_key
+    varchar plant_id
+    varchar sku_id
+    varchar supplier_id
+    int on_hand_qty
+    int in_transit_qty
+  }
+```
+
 ## Limits
 
 - The invented data is not realistic yet. It marks about 91% of stock value as slow-moving, which no real plant would accept.
