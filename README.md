@@ -10,7 +10,7 @@ SIOP means sales, inventory and operations planning. **All data is synthetic** a
 
 - Loads 24,000 daily stock records into a DuckDB star schema.
 - Computes safety stock from changes in both demand and delivery time.
-- Forecasts demand for 30 days with Holt-Winters smoothing.
+- Forecasts demand for 30 days with Holt's linear smoothing (no seasons).
 - Groups products by value (ABC) and by how steady demand is (XYZ).
 - Lets a planner move a slider and see the extra stock a late supplier would need.
 
@@ -96,6 +96,10 @@ erDiagram
 
 ## Limits
 
+- On this data a plain average beats the forecast: 30% average error against 38% over a 15-day test.
+- The safety stock tab uses one fixed delivery spread of 3 days, so it shows a difference even before a slider is moved. That difference is not a saving.
+- The forecast tab joins the plants of a product into one time line, which makes the chart jump.
+- Use pandas 2 (`pip install "pandas<3"`). The forecast uses a call that pandas 3 removed.
 - The invented data is not realistic yet. It marks about 91% of stock value as slow-moving, which no real plant would accept.
 - Any saving shown in the app is simulated. It is not a business result.
 - Two checks guard the load: references between tables, and stock rules such as no negative stock.
